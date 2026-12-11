@@ -17,7 +17,7 @@ Check `git status` and `git log --oneline @{u}..` / the diff against the base br
 
 Only start implementing from a clean, up-to-date starting point.
 
-Implement it. **Once the implementation is ready, you MUST run this wrap-up in order:**
+Implement it. Once the implementation is ready, run this wrap-up in order:
 
 ## 1. Two parallel reviews
 

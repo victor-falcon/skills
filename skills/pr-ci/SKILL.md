@@ -16,7 +16,7 @@ Steps:
 5. Report final status concisely.
 
 Rules:
-- DO NOT FORCE PUSH, unless you're doing a rebase from the orgin branch. NEVER DO A MERGE.
+- Don't force-push, except with `--force-with-lease` after rebasing onto the origin base branch. Never merge.
 - Push fix commits without confirmation when failure is clearly related to PR diff.
 - Cite log evidence when classifying.
 - Use clear commit messages (e.g. `fix: <ci failure summary>`).

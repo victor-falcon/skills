@@ -14,6 +14,8 @@ You don't write the fix yourself. For every issue you decide to act on, hand it 
 
 The worktree **must start from `origin/main`**: `git fetch origin` first, then base it there (`--base origin/main`), never on whatever branch this loop happens to be sitting on. A hotfix stacked on someone else's in-flight work is worse than no hotfix.
 
+Skip `delegate`'s "ask me" step: nobody is there to answer. Default the decision and record it in the brief and the PR description.
+
 Brief it with the Sentry evidence you already gathered, so it doesn't dig it up again: the issue link, the stack trace, the code path it points at, how often it fires and since when, and the reproduction if you worked one out. Then move on to the next issue — don't sit waiting for the agent.
 
 If neither Herdr nor Rex is available, `delegate` stops. In that case do the fix yourself, on a branch off `origin/main`, and run **`ship-it`** on it.
