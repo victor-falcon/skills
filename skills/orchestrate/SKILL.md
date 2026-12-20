@@ -88,7 +88,7 @@ these overrides — you are the one the agent reports to, not me:
   - When blocked on a decision, don't guess on anything irreversible — stop and
     ask in your last message.
   - End **every** turn with exactly one status line:
-    - `ORCHESTRATE: ready <pr-url>` — PR open, reviews and QA done, required CI green.
+    - `ORCHESTRATE: ready <pr-url>` — PR open, reviews and QA done, required CI green, review threads handled.
     - `ORCHESTRATE: question <the question>` — you need a decision to continue.
     - `ORCHESTRATE: failed <why>` — you can't finish this task.
 
@@ -125,10 +125,13 @@ Repeat until the goal is done, one pass whenever an agent stops working, or ever
    its parent's with `gh stack link <parent pr> <pr>` (or
    `gh stack link <stack number> <pr>` to grow an existing stack).
 4. **Keep the others current**: after every merge, tell each agent with an open
-   PR to rebase on its base — `origin/<base>`, or `origin/<parent branch>` when
-   the parent pushed new commits — (if `gh pr view --json mergeStateStatus` says
-   it's behind or conflicting) and confirm CI is still green. A rebase is the one
-   case where pushing with `--force-with-lease` is fine.
+   PR to run `/modernize` against its base — `origin/<base>`, or
+   `origin/<parent branch>` when the parent pushed new commits — (if
+   `gh pr view --json mergeStateStatus` says it's behind or conflicting, or the
+   merge touched the same files) and confirm CI is still green. A rebase is the
+   one case where pushing with `--force-with-lease` is fine. If it answers
+   `REWORK` or `CLOSE`, the plan changed: re-plan (item 6) rather than letting
+   it push.
 5. **Delegate** tasks whose parent just reported `ready` or merged.
 6. **Re-plan** when what you learned changes the picture: add, drop or reshape
    tasks and log why. The plan serves the goal, not the other way round.
@@ -137,17 +140,28 @@ Never edit files in a worktree yourself. You may read them to verify.
 
 ## 5. Review and merge
 
-`ship-it` already ran two reviews, QA and CI. Before merging, check it yourself:
+`ship-it` already ran two reviews, QA and `pr-ci`. Don't take its word for it:
+check the merge gate yourself on the PR's **latest commit**.
 
-- **Scope**: `gh pr diff <n>` — every hunk belongs to this task, nothing from
-  another task, no debug leftovers. It does what the task (and the goal) need.
-- **Evidence**: the QA in the PR body actually exercised the change.
-- **State**: `gh pr view <n> --json mergeable,mergeStateStatus,reviewDecision,statusCheckRollup`
-  — mergeable, up to date with the base, every required check green, no
-  unresolved review threads.
+### Merge gate
 
-If something's off, send it back to the agent with what to fix and wait for a new
-`ready`.
+Every item must hold:
+
+- [ ] **Scope**: `gh pr diff <n>` — every hunk belongs to this task, nothing
+  from another task, no debug leftovers. It does what the task (and the goal) need.
+- [ ] **Evidence**: the Verification / QA in the PR body exercised every change
+  in the diff, not just part of it.
+- [ ] **Checks**: every required check green on the head commit
+  (`gh pr view <n> --json statusCheckRollup,headRefOid`).
+- [ ] **Reviews**: review bots finished on the head, every finding fixed or
+  dismissed with a written reason; no unresolved review thread; no human review
+  requesting changes (`reviewDecision` isn't `CHANGES_REQUESTED`).
+- [ ] **Base**: mergeable and up to date with its base
+  (`gh pr view <n> --json mergeable,mergeStateStatus`). `BEHIND` or `DIRTY` →
+  send it back to `/modernize`, then re-check every item.
+
+If an item fails, send the PR back to the agent with what to fix and wait for a
+new `ready`.
 
 Then decide on **risk**. Merge it yourself when it's low risk: reversible with a
 revert, covered by tests or QA, nothing in step 6. Use the merge method the repo

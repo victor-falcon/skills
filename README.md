@@ -26,10 +26,14 @@ npx skills add victor-falcon/skills --skill ship-it
 **Slash commands** — you run these:
 
 - **ship-it** — Implement a task, then finalize it properly: two parallel reviews,
-  real QA (browser + video for UI), a PR, and it watches CI until every required
-  check is green.
-- **pr-ci** — Babysits your PR's CI so you don't: fixes failures caused by your
-  diff, retries flakes, and warns when it's `main` that's broken, not you.
+  real QA (browser + video for UI), a problem-first PR, and `pr-ci` until every
+  required check is green and the review feedback is handled.
+- **pr-ci** — Babysits your PR until it's ready: fixes CI failures caused by your
+  diff, retries flakes, warns when it's `main` that's broken, not you, handles
+  review comments and bots, and rebases when the PR falls behind.
+- **modernize** — Brings an old PR up to date and decides if it should still
+  exist: rebases it when the idea still fits, proposes a rework when the base
+  moved under it, recommends closing it when it's obsolete.
 - **technical-review** — Reviews a diff for architecture, bad patterns, and
   Fowler code smells. The code half of `ship-it`, on its own.
 - **product-review** — Reviews a diff for side-effects and bugs plus whether it's
@@ -82,7 +86,10 @@ The worktrees go in `~/.worktrees/<repo>/<branch>`.
 
 The multiplexer helper they all source ships with the skill, in
 `skills/delegate/scripts/multiplexer.sh`. `orchestrate` and `on-new-tab` reuse
-delegate's copy, so install `delegate` alongside them.
+delegate's copy, so install `delegate` alongside them. The worktree agents run
+`ship-it`, which uses `technical-review`, `product-review`, `qa-change` and
+`pr-ci`, and `orchestrate` has them run `modernize` to catch up after a merge:
+install those too.
 
 ## Make them yours
 
