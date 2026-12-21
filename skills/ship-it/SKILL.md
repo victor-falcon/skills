@@ -1,6 +1,6 @@
 ---
 name: ship-it
-description: Implement a task and finalize it (two parallel reviews, QA appropriate to the change — browser + video for UI, otherwise the way it's actually used — a PR, and watching it with pr-ci until CI is green and review feedback is handled)
+description: Implement a task and finalize it (parallel technical, product and UX reviews, QA appropriate to the change — browser + video for UI, otherwise the way it's actually used — a PR, and watching it with pr-ci until CI is green and review feedback is handled)
 argument-hint: <task description>
 ---
 
@@ -19,12 +19,13 @@ Only start implementing from a clean, up-to-date starting point.
 
 Implement it. Once the implementation is ready, run this wrap-up in order:
 
-## 1. Two parallel reviews
+## 1. Parallel reviews
 
-Launch two agents **in parallel** (in the same message) over the diff, each running one of these skills:
+Launch these agents **in parallel** (in the same message) over the diff, each running one of these skills:
 
 1. **`technical-review`**: code architecture, bad patterns, consistency with existing conventions and components, and the Fowler code smells.
 2. **`product-review`**: side-effects and bugs (what could break) plus whether the change is correct and sensible for the user.
+3. **`ux-review`**, only when the change touches something a user sees (screens, copy, emails): what a first-time user without your context would find unclear or hard to use. Run it in report mode; you apply its findings here, following its fix rules (blockers and majors in the change, one-line minors, pre-existing ones only reported).
 
 Those skills only report by default; here you **do** act on them: apply the changes you consider reasonable from their findings — use judgment, not every finding warrants a change — and briefly explain what you apply and what you drop, and why.
 

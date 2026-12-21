@@ -140,7 +140,7 @@ Never edit files in a worktree yourself. You may read them to verify.
 
 ## 5. Review and merge
 
-`ship-it` already ran two reviews, QA and `pr-ci`. Don't take its word for it:
+`ship-it` already ran its reviews (UX included when there's UI), QA and `pr-ci`. Don't take its word for it:
 check the merge gate yourself on the PR's **latest commit**.
 
 ### Merge gate
