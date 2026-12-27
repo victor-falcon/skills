@@ -1,6 +1,6 @@
 ---
 name: ship-it
-description: Implement a task and finalize it (parallel technical, product and UX reviews, QA appropriate to the change — browser + video for UI, otherwise the way it's actually used — a PR, and watching it with pr-ci until CI is green and review feedback is handled)
+description: Implement a task and finalize it (reviews and QA sized to the risk of the change — browser + video for UI, otherwise the way it's actually used — a PR, and watching it with pr-ci until CI is green and review feedback is handled)
 argument-hint: <task description>
 ---
 
@@ -19,9 +19,15 @@ Only start implementing from a clean, up-to-date starting point.
 
 Implement it. Once the implementation is ready, run this wrap-up in order:
 
-## 1. Parallel reviews
+## 1. Reviews, sized to the risk
 
-Launch these agents **in parallel** (in the same message) over the diff, each running one of these skills:
+Pick the level from the finished diff and say in one line which one and why. If you're torn between two, take the higher one.
+
+- **Small**: a few lines with one obvious effect and nothing from the high-risk list (copy, a style, a config value, a one-spot fix). Run one review, the one below that fits best, and the tests for what you changed, once.
+- **Normal**: everything else. Run the reviews below and the QA in step 2.
+- **High risk**: migrations, deleting or backfilling data, money, auth or permissions, a public API or contract, a bug that's hard to reproduce. Same as normal, and check as much as you need to.
+
+Launch the reviews **in parallel** (in the same message) over the diff, each in its own fresh subagent (`subagent_type: "review-runner"` if that agent exists) running one of these skills:
 
 1. **`technical-review`**: code architecture, bad patterns, consistency with existing conventions and components, and the Fowler code smells.
 2. **`product-review`**: side-effects and bugs (what could break) plus whether the change is correct and sensible for the user.
@@ -37,7 +43,9 @@ Keep the change small while you do it:
 
 ## 2. QA
 
-Run the **`qa-change`** skill before creating the PR: it decides whether browser QA makes sense, does real browser QA + a recorded video for UI surfaces, or QAs a backend change the way it's actually used (run the command, hit the endpoint, check DB/logs/tests). Any browser it launches runs **headless** unless the test genuinely can't.
+For a **small** change, the tests from step 1 are the QA; add a before/after screenshot if the change is visible, and go to step 3.
+
+Otherwise run the **`qa-change`** skill before creating the PR: it decides whether browser QA makes sense, does real browser QA + a recorded video for UI surfaces, or QAs a backend change the way it's actually used (run the command, hit the endpoint, check DB/logs/tests). Any browser it launches runs **headless** unless the test genuinely can't.
 
 ## 3. PR
 
