@@ -41,6 +41,9 @@
 #       is typed into an interactive shell, so aliases and shell functions
 #       resolve: MUX_CLAUDE picks it (default claude, e.g. MUX_CLAUDE=clc).
 
+# SHA-1 of stdin, "<hex>  -": shasum on macOS, sha1sum (coreutils) on Linux, which has no shasum.
+_mux_sha1() { if command -v shasum >/dev/null 2>&1; then shasum; else sha1sum; fi; }
+
 # Herdr: a terminal run by herdr-core (hc) that the Herdr app shows. The app
 # shows a terminal in a space and tab when it carries their ids as labels, so
 # read ours once; a plain hc terminal outside the app has none.
@@ -155,7 +158,7 @@ if [ -n "$_MUX_HC_SPACE" ]; then
   # sharing a group share a space, one tab per agent. Nothing is opened here:
   # the first agent's terminal brings the space up.
   _mux_space_for() {  # $1=group -> space id
-    printf 'sp%s\n' "$(printf '%s\n%s' "$_MUX_HC_SPACE" "$1" | shasum | cut -c1-32)"
+    printf 'sp%s\n' "$(printf '%s\n%s' "$_MUX_HC_SPACE" "$1" | _mux_sha1 | cut -c1-32)"
   }
   _mux_be_worktree_create() {  # $1=cwd $2=branch $3=base $4=label [$5=group]
     _wt=$(_mux_wt_path "$1" "$2") || return
@@ -468,7 +471,7 @@ fi
 # different session than the one that delegated them.
 if [ -n "$_MUX_HC_SPACE" ] || [ -n "$REX_BLOCK" ]; then
   _MUX_WORKTREES="${XDG_STATE_HOME:-$HOME/.local/state}/mux/worktrees"
-  _mux_wt_record() { printf '%s' "$1" | shasum | cut -c1-12; }  # $1=path -> registry file name
+  _mux_wt_record() { printf '%s' "$1" | _mux_sha1 | cut -c1-12; }  # $1=path -> registry file name
 
   _mux_wt_register() {  # $1=cwd $2=branch; stdin/stdout: "<path><TAB><handle>"
     IFS="$(printf '\t')" read -r _p _h || return
