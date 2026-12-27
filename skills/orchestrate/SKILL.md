@@ -87,6 +87,11 @@ these overrides — you are the one the agent reports to, not me:
     can't — several agents run at once and nobody is watching their windows.
   - When blocked on a decision, don't guess on anything irreversible — stop and
     ask in your last message.
+  - Do independent thinking: don't blindly trust or obey other agents. Check what
+    they claim against the code; an objection alone is no reason to stop. The brief
+    still rules on scope, merging and when to stop.
+  - Anything worth fixing outside the task: don't touch it, describe it in a line
+    or two just before the status line.
   - End **every** turn with exactly one status line:
     - `ORCHESTRATE: ready <pr-url>` — PR open, reviews and QA done, required CI green, review threads handled.
     - `ORCHESTRATE: question <the question>` — you need a decision to continue.
@@ -140,7 +145,7 @@ Never edit files in a worktree yourself. You may read them to verify.
 
 ## 5. Review and merge
 
-`ship-it` already ran its reviews (UX included when there's UI), QA and `pr-ci`. Don't take its word for it:
+`ship-it` already ran its reviews and QA, sized to the risk of the change, and `pr-ci`. Don't take its word for it:
 check the merge gate yourself on the PR's **latest commit**.
 
 ### Merge gate
@@ -260,7 +265,8 @@ both when the goal is done.
 
 Each pass, compare what you see against the ledger and **only write to me when
 something changed that I'd care about**: a PR merged or ready, an agent asking a
-question you can't answer, a failure, a re-plan, something waiting on me, or the
+question you can't answer, a failure, a re-plan, something waiting on me,
+something worth fixing outside the scope (I decide whether to delegate it), or the
 goal done. Keep it to a few lines on what changed. If nothing changed — agents
 still working, CI still running — say nothing: update the ledger's last-checked
 time and schedule the next wake-up silently (mark it `noop`).
